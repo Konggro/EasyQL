@@ -1,0 +1,85 @@
+from lark import Lark, Transformer
+from ast_nodes import *
+
+def start(self, items):
+    return items[0]
+
+with open("grammar.lark") as f:
+    parser = Lark(f.read(), start="start")
+
+
+class ASTBuilder(Transformer):
+
+    def pipeline(self, items):
+        return PipelineNode(items[0], items[1:])
+
+    def source(self, items):
+        return items[0]
+
+    def IDENTIFIER(self, token):
+        return IdentifierNode(str(token))
+
+    def NUMBER(self, token):
+        return NumberNode(int(token))
+
+
+    # ===== OPERATIONS =====
+    def shuuh(self, items):
+        return FilterNode(items[0])
+
+    def songoh(self, items):
+        return SelectNode(items[0])
+
+    def huvirgah(self, items):
+        return MapNode(items[0])
+
+
+    def fields(self, items):
+        return items
+
+
+    # ===== CONDITION =====
+    def condition(self, items):
+        return BinOpNode(items[0], items[1], items[2])
+
+    def comparator(self, items):
+        if isinstance(items, list):
+            return str(items[0]) if items else ""
+        return str(items)
+
+
+    # ===== EXPRESSIONS =====
+    def add(self, items):
+        return BinOpNode(items[0], "+", items[1])
+
+    def sub(self, items):
+        return BinOpNode(items[0], "-", items[1])
+
+    def mul(self, items):
+        return BinOpNode(items[0], "*", items[1])
+
+    def div(self, items):
+        return BinOpNode(items[0], "/", items[1])
+
+
+    def access(self, items):
+        return AccessNode(items[0], items[1])
+
+
+    # ===== DATA =====
+    def list(self, items):
+        return ListNode(items)
+
+    def record(self, items):
+        return RecordNode(items)
+
+    def pair(self, items):
+        return (items[0], items[1])
+
+    def value(self, items):
+        return items[0]
+
+
+def parse_code(code):
+    tree = parser.parse(code)
+    return ASTBuilder().transform(tree)

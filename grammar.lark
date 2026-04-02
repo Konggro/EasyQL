@@ -1,0 +1,57 @@
+start: pipeline
+
+pipeline: source ("|>" operation)*
+
+source: IDENTIFIER
+      | list
+
+operation: shuuh
+         | songoh
+         | huvirgah
+
+shuuh: "shuuh" "(" condition ")"
+songoh: "songoh" "(" fields ")"
+huvirgah: "huvirgah" "(" expression ")"
+
+fields: IDENTIFIER ("," IDENTIFIER)*
+
+
+condition: expression comparator expression
+
+COMPARATOR: ">" | "<" | "==" | ">=" | "<="
+comparator: COMPARATOR
+
+
+?expression: term
+           | expression "+" term   -> add
+           | expression "-" term   -> sub
+
+?term: factor
+     | term "*" factor            -> mul
+     | term "/" factor            -> div
+
+?factor: IDENTIFIER
+       | NUMBER
+       | record_access
+       | "(" expression ")"
+
+record_access: IDENTIFIER "." IDENTIFIER   -> access
+
+
+
+list: "jagsaalt" "(" [value ("," value)*] ")"
+
+record: "bichleg" "(" [pair ("," pair)*] ")"
+
+pair: IDENTIFIER ":" value
+
+value: NUMBER
+     | IDENTIFIER
+     | record
+     | list
+
+
+%import common.CNAME -> IDENTIFIER
+%import common.NUMBER
+%import common.WS
+%ignore WS
