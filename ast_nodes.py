@@ -31,6 +31,14 @@ class MapNode:
         return f"Map({self.expr})"
 
 
+class UpdateNode:
+    def __init__(self):
+        pass
+
+    def __repr__(self):
+        return "Update()"
+
+
 class ListNode:
     def __init__(self, items):
         self.items = items
@@ -65,6 +73,14 @@ class NumberNode:
         return str(self.value)
 
 
+class StringLitNode:
+    def __init__(self, value):
+        self.value = value
+
+    def __repr__(self):
+        return repr(self.value)
+
+
 class IdentifierNode:
     def __init__(self, name):
         self.name = name
@@ -80,3 +96,12 @@ class AccessNode:
 
     def __repr__(self):
         return f"{self.obj}.{self.field}"
+
+
+class FieldAssignNode:
+    def __init__(self, field, expr):
+        self.field = field  # str
+        self.expr = expr
+
+    def __repr__(self):
+        return f"FieldAssign({self.field} >> {self.expr})"

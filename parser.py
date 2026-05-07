@@ -1,14 +1,18 @@
 from lark import Lark, Transformer
 from ast_nodes import *
-
-def start(self, items):
-    return items[0]
+from desugar import desugar_surface_to_core
 
 with open("grammar.lark") as f:
     parser = Lark(f.read(), start="start")
 
 
 class ASTBuilder(Transformer):
+
+    def start(self, items):
+        return items[0]
+
+    def operation(self, items):
+        return items[0]
 
     def pipeline(self, items):
         return PipelineNode(items[0], items[1:])
@@ -22,6 +26,10 @@ class ASTBuilder(Transformer):
     def NUMBER(self, token):
         return NumberNode(int(token))
 
+    def STRING(self, token):
+        # strip surrounding quotes and unescape
+        return StringLitNode(str(token)[1:-1].replace('\\"', '"'))
+
 
     # ===== OPERATIONS =====
     def shuuh(self, items):
@@ -32,6 +40,16 @@ class ASTBuilder(Transformer):
 
     def huvirgah(self, items):
         return MapNode(items[0])
+
+    def huvirgah_arg(self, items):
+        return items[0]
+
+    def field_assign(self, items):
+        field = str(items[0]) if not isinstance(items[0], IdentifierNode) else items[0].name
+        return FieldAssignNode(field, items[1])
+
+    def update_op(self, items):
+        return UpdateNode()
 
 
     def fields(self, items):
@@ -83,3 +101,11 @@ class ASTBuilder(Transformer):
 def parse_code(code):
     tree = parser.parse(code)
     return ASTBuilder().transform(tree)
+
+
+def parse_core(code):
+    """
+    Гадар синтакс → surface AST → core AST
+    """
+    surface = parse_code(code)
+    return desugar_surface_to_core(surface)

@@ -8,10 +8,14 @@ source: IDENTIFIER
 operation: shuuh
          | songoh
          | huvirgah
+         | update_op
 
-shuuh: "shuuh" "(" condition ")"
-songoh: "songoh" "(" fields ")"
-huvirgah: "huvirgah" "(" expression ")"
+shuuh:     "shuuh"    "(" condition ")"
+songoh:    "songoh"   "(" fields ")"
+huvirgah:  "huvirgah" "(" huvirgah_arg ")"
+huvirgah_arg: IDENTIFIER ">>" expression  -> field_assign
+            | expression
+update_op: "update"
 
 fields: IDENTIFIER ("," IDENTIFIER)*
 
@@ -32,6 +36,7 @@ comparator: COMPARATOR
 
 ?factor: IDENTIFIER
        | NUMBER
+       | STRING
        | record_access
        | "(" expression ")"
 
@@ -53,5 +58,8 @@ value: NUMBER
 
 %import common.CNAME -> IDENTIFIER
 %import common.NUMBER
+%import common.ESCAPED_STRING -> STRING
 %import common.WS
 %ignore WS
+COMMENT: /--[^\n]*/
+%ignore COMMENT
